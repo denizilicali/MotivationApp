@@ -84,3 +84,19 @@ jest.mock('expo-apple-authentication', () => ({
   signInAsync: jest.fn(),
   AppleAuthenticationScope: { FULL_NAME: 0, EMAIL: 1 },
 }));
+
+jest.mock('react-native-purchases', () => ({
+  __esModule: true,
+  default: {
+    configure: jest.fn(),
+    logIn: jest.fn(async () => ({ customerInfo: { entitlements: { active: {} } } })),
+    logOut: jest.fn(async () => ({ entitlements: { active: {} } })),
+    isAnonymous: jest.fn(async () => true),
+    getCustomerInfo: jest.fn(async () => ({ entitlements: { active: {} } })),
+    getOfferings: jest.fn(async () => ({ current: { availablePackages: [] } })),
+    purchasePackage: jest.fn(),
+    restorePurchases: jest.fn(async () => ({ entitlements: { active: {} } })),
+    addCustomerInfoUpdateListener: jest.fn(),
+    removeCustomerInfoUpdateListener: jest.fn(),
+  },
+}));

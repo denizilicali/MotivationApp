@@ -11,12 +11,15 @@ import { Text } from '@/components/ui/Text';
 import { TimePickerModal } from '@/components/TimePickerModal';
 import { useAuth } from '@/context/AuthContext';
 import { usePreferences } from '@/context/PreferencesContext';
+import { usePurchases } from '@/context/PurchasesContext';
+import { MANAGE_SUBSCRIPTION_URL } from '@/services/purchaseService';
 import { LANGUAGE_OPTIONS } from '@/i18n';
 import { colors, radii, spacing } from '@/theme';
 
 export default function SettingsScreen() {
   const router = useRouter();
   const { user, isAuthenticated, signOut, deleteAccount } = useAuth();
+  const { isPremium } = usePurchases();
   const { preferences, permissionState, t, setLanguage, setNotificationSettings } = usePreferences();
 
   const [showTimePicker, setShowTimePicker] = useState(false);
@@ -108,6 +111,46 @@ export default function SettingsScreen() {
                 onPress={() => router.push('/auth')}
               />
             </View>
+          )}
+        </Surface>
+
+        {/* Premium Section */}
+        <Text variant="overline" tone="secondary" style={styles.sectionLabel}>
+          {t.premium.section}
+        </Text>
+        <Surface style={styles.card}>
+          <View style={styles.accountHeader}>
+            <View style={styles.avatar}>
+              <Ionicons
+                name={isPremium ? 'star' : 'star-outline'}
+                size={20}
+                color={colors.accent}
+              />
+            </View>
+            <View style={styles.accountInfo}>
+              <Text variant="bodyMedium">
+                {isPremium ? t.premium.settingsActive : t.premium.settingsUpgrade}
+              </Text>
+              <Text variant="caption" tone="secondary">
+                {isPremium ? t.premium.settingsActiveSub : t.premium.settingsUpgradeSub}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.divider} />
+          {isPremium ? (
+            <Button
+              label={t.premium.manage}
+              variant="secondary"
+              size="md"
+              onPress={() => void Linking.openURL(MANAGE_SUBSCRIPTION_URL)}
+            />
+          ) : (
+            <Button
+              label={t.premium.settingsUpgrade}
+              size="md"
+              onPress={() => router.push('/paywall' as never)}
+              testID="settings-upgrade"
+            />
           )}
         </Surface>
 

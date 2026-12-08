@@ -5,6 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { PreferencesProvider, usePreferences } from '@/context/PreferencesContext';
+import { PurchasesProvider } from '@/context/PurchasesContext';
 import {
   configureNotificationPresentation,
   extractDeepLinkFromNotification,
@@ -64,6 +65,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="auth" options={{ presentation: 'modal', headerShown: false }} />
+        <Stack.Screen name="paywall" options={{ presentation: 'modal', headerShown: false }} />
         <Stack.Screen name="favorites" options={{ headerShown: false }} />
         <Stack.Screen name="privacy" options={{ headerShown: false }} />
         <Stack.Screen name="capsule/create" options={{ headerShown: false }} />
@@ -78,7 +80,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AuthProvider>
         <PreferencesProvider>
-          <RootNavigator />
+          <PurchasesProvider>
+            <RootNavigator />
+          </PurchasesProvider>
         </PreferencesProvider>
       </AuthProvider>
     </SafeAreaProvider>

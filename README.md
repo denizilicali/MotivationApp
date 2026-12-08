@@ -9,6 +9,7 @@ A minimalist, production-ready Expo (React Native + TypeScript) mobile applicati
 - **Time Capsules**: Compose drafts, preview, confirm locking, store private contents protected by PostgreSQL Row Level Security (`unlock_at <= now()` evaluated strictly against server time), automatic availability at unlock time, meaningful seal-breaking opening experience, preserved opened memories, and deletion.
 - **Capsule Library**: Clear distinction between **Ready to Open**, **Sealed & Waiting**, and **Opened Memories**, sorted by unlock date, with meaningful empty & error states.
 - **Minimal Onboarding & Auth**: Guest exploration, Apple & Google authentication via Supabase Auth + `expo-secure-store`, persistent sessions, multi-language support (`en`, `de`, `es`), and full account + personal data deletion.
+- **Keepsake Premium**: RevenueCat-powered subscription (monthly/yearly) unlocking unlimited sealed capsules; free tier keeps 3 sealed at once. See [Monetization](docs/MONETIZATION.md).
 - **Push Notifications**: Local calendar-triggered daily reminders and idempotent server-dispatched capsule unlock notifications with deep linking and zero private content exposure.
 
 ## Project Structure
@@ -37,6 +38,7 @@ motivation-app/
 - [Architecture & Security Model](docs/ARCHITECTURE.md)
 - [Acceptance Criteria Matrix](docs/ACCEPTANCE_CRITERIA.md)
 - [Data Retention & Privacy Policy](docs/DATA_RETENTION_PRIVACY.md)
+- [Monetization & RevenueCat Setup](docs/MONETIZATION.md)
 - [Local Setup, Supabase & EAS Release Guide](docs/RELEASE_GUIDE.md)
 
 ## Quick Start

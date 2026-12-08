@@ -33,3 +33,6 @@
   3. Deleting `auth.users` immediately cascades permanent deletion across `profiles`, `favorite_quotes`, `capsules`, `capsule_contents`, `push_tokens`, and `notification_jobs`.
   4. The app signs out, cancels all scheduled local notifications, and clears local AsyncStorage caches.
 - **Backups**: Any automated PostgreSQL point-in-time recovery backups expire automatically per the Supabase project plan retention window (typically 7–30 days).
+
+## Purchases (RevenueCat)
+Premium subscriptions are processed by Apple / Google. RevenueCat receives an anonymous app user ID (your account ID if signed in) and purchase receipts to determine entitlement. No capsule content, quotes, or email addresses are sent to RevenueCat.

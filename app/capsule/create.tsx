@@ -19,6 +19,7 @@ import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/context/AuthContext';
 import { usePreferences } from '@/context/PreferencesContext';
+import { usePurchases } from '@/context/PurchasesContext';
 import { interpolate } from '@/i18n';
 import {
   CAPSULE_CONTENT_MAX,
@@ -29,9 +30,11 @@ import {
 import {
   CapsuleServiceError,
   createLockedCapsule,
+  listUserCapsules,
   loadCapsuleDraft,
   saveCapsuleDraft,
 } from '@/services/capsuleService';
+import { canCreateCapsule } from '@/services/purchaseService';
 import { colors, radii, spacing } from '@/theme';
 
 function addDays(base: Date, days: number): Date {
@@ -45,6 +48,7 @@ export default function CreateCapsuleScreen() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { preferences, t } = usePreferences();
+  const { isPremium } = usePurchases();
 
   const [step, setStep] = useState<'write' | 'preview'>('write');
   const [title, setTitle] = useState('');
@@ -130,7 +134,7 @@ export default function CreateCapsuleScreen() {
     setFieldErrors((prev) => ({ ...prev, unlockAt: undefined }));
   };
 
-  const handleRequestLock = () => {
+  const handleRequestLock = async () => {
     setSubmitError(null);
     if (!validateAndGetErrors()) {
       setStep('write');
@@ -142,6 +146,21 @@ export default function CreateCapsuleScreen() {
       void saveCapsuleDraft({ title, content, unlockAt: unlockAt.toISOString() });
       router.push('/auth');
       return;
+    }
+
+    // Free tier: limited number of simultaneously sealed capsules
+    if (!isPremium) {
+      try {
+        const { capsules } = await listUserCapsules();
+        const sealedCount = capsules.filter((c) => c.status !== 'opened').length;
+        if (!canCreateCapsule(false, sealedCount)) {
+          void saveCapsuleDraft({ title, content, unlockAt: unlockAt.toISOString() });
+          router.push('/paywall?reason=limit' as never);
+          return;
+        }
+      } catch {
+        // Fail open: never block users because the count could not be loaded
+      }
     }
 
     setShowLockConfirm(true);
