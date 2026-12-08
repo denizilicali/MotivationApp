@@ -1,0 +1,76 @@
+import React from 'react';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import CreateCapsuleScreen from '../../app/capsule/create';
+import * as AuthContextModule from '@/context/AuthContext';
+import { PreferencesProvider } from '@/context/PreferencesContext';
+import * as capsuleService from '@/services/capsuleService';
+
+const mockPush = jest.fn();
+const mockReplace = jest.fn();
+
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn() }),
+}));
+
+describe('CreateCapsuleScreen (CAP-01..CAP-04)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+      user: { id: 'user-1', email: 'test@example.com', provider: 'apple' },
+      isLoading: false,
+      isAuthenticated: true,
+      signInApple: jest.fn(),
+      signInGoogle: jest.fn(),
+      signOut: jest.fn(),
+      deleteAccount: jest.fn(),
+    });
+  });
+
+  const renderScreen = () =>
+    render(
+      <PreferencesProvider>
+        <CreateCapsuleScreen />
+      </PreferencesProvider>
+    );
+
+  it('validates required inputs, shows preview, and requires explicit confirmation before locking', async () => {
+    const createSpy = jest.spyOn(capsuleService, 'createLockedCapsule').mockResolvedValue({
+      id: 'new-cap-1',
+      title: 'My 2027 Note',
+      createdAt: '2026-12-03T12:00:00.000Z',
+      unlockAt: '2027-01-03T12:00:00.000Z',
+      openedAt: null,
+      status: 'locked',
+    });
+
+    const { getByTestId, getByText } = renderScreen();
+
+    // Trying to preview empty form displays validation errors
+    fireEvent.press(getByTestId('capsule-preview-button'));
+    expect(getByText('Please give your capsule a short title.')).toBeTruthy();
+
+    // Fill title and message
+    fireEvent.changeText(getByTestId('capsule-title-input'), 'My 2027 Note');
+    fireEvent.changeText(
+      getByTestId('capsule-message-input'),
+      'Keep trusting the steady work you are doing.'
+    );
+
+    // Advance to Preview
+    fireEvent.press(getByTestId('capsule-preview-button'));
+    expect(getByText('My 2027 Note')).toBeTruthy();
+    expect(getByText('Keep trusting the steady work you are doing.')).toBeTruthy();
+
+    // Pressing Lock opens explicit confirmation modal — does NOT lock immediately (CAP-04)
+    fireEvent.press(getByTestId('capsule-lock-button'));
+    expect(createSpy).not.toHaveBeenCalled();
+    expect(getByText('Seal this time capsule?')).toBeTruthy();
+
+    // Confirm locking
+    fireEvent.press(getByText('Yes, Seal Capsule'));
+    await waitFor(() => {
+      expect(createSpy).toHaveBeenCalledTimes(1);
+      expect(mockReplace).toHaveBeenCalledWith('/(tabs)/capsules');
+    });
+  });
+});

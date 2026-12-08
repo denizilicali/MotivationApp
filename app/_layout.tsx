@@ -1,0 +1,86 @@
+import React, { useEffect } from 'react';
+import { Stack, useRouter, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import * as Notifications from 'expo-notifications';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { PreferencesProvider, usePreferences } from '@/context/PreferencesContext';
+import {
+  configureNotificationPresentation,
+  extractDeepLinkFromNotification,
+} from '@/services/notificationService';
+import { colors } from '@/theme';
+
+configureNotificationPresentation();
+
+function RootNavigator() {
+  const router = useRouter();
+  const segments = useSegments();
+  const { isLoading: authLoading } = useAuth();
+  const { preferences, isLoaded: prefsLoaded } = usePreferences();
+
+  // Route first-time users to minimal onboarding once preferences are loaded
+  useEffect(() => {
+    if (!prefsLoaded || authLoading) return;
+    const inOnboarding = segments[0] === 'onboarding';
+
+    if (!preferences.onboardingCompleted && !inOnboarding) {
+      router.replace('/onboarding');
+    }
+  }, [prefsLoaded, authLoading, preferences.onboardingCompleted, segments, router]);
+
+  // Deep link handling when user taps a push/local notification (NOT-03)
+  useEffect(() => {
+    const handleResponse = (response: Notifications.NotificationResponse | null) => {
+      const target = extractDeepLinkFromNotification(response);
+      if (target) {
+        router.push(target as never);
+      }
+    };
+
+    void Notifications.getLastNotificationResponseAsync().then((initialResponse) => {
+      if (initialResponse) {
+        handleResponse(initialResponse);
+      }
+    });
+
+    const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
+      handleResponse(response);
+    });
+
+    return () => subscription.remove();
+  }, [router]);
+
+  return (
+    <>
+      <StatusBar style="dark" backgroundColor={colors.background} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.background },
+          animation: 'fade_from_bottom',
+        }}
+      >
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="auth" options={{ presentation: 'modal', headerShown: false }} />
+        <Stack.Screen name="favorites" options={{ headerShown: false }} />
+        <Stack.Screen name="privacy" options={{ headerShown: false }} />
+        <Stack.Screen name="capsule/create" options={{ headerShown: false }} />
+        <Stack.Screen name="capsule/[id]" options={{ headerShown: false }} />
+      </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <AuthProvider>
+        <PreferencesProvider>
+          <RootNavigator />
+        </PreferencesProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
+  );
+}

@@ -1,0 +1,24 @@
+project_id = "keepsake-motivation-capsule"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "keepsake://"
+additional_redirect_urls = ["keepsake://auth/callback", "exp://127.0.0.1:8081"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
