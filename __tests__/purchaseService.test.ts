@@ -1,5 +1,7 @@
 import {
   FREE_CAPSULE_LIMIT,
+  FREE_FAVORITES_LIMIT,
+  canSaveFavorite,
   canCreateCapsule,
   hasPremiumEntitlement,
 } from '@/services/purchaseService';
@@ -21,5 +23,12 @@ describe('purchaseService', () => {
     expect(canCreateCapsule(false, FREE_CAPSULE_LIMIT - 1)).toBe(true);
     expect(canCreateCapsule(false, FREE_CAPSULE_LIMIT)).toBe(false);
     expect(canCreateCapsule(true, 999)).toBe(true);
+  });
+
+  it('limits free saved messages but always allows removing and premium', () => {
+    expect(canSaveFavorite(false, FREE_FAVORITES_LIMIT - 1, false)).toBe(true);
+    expect(canSaveFavorite(false, FREE_FAVORITES_LIMIT, false)).toBe(false);
+    expect(canSaveFavorite(false, FREE_FAVORITES_LIMIT, true)).toBe(true);
+    expect(canSaveFavorite(true, 500, false)).toBe(true);
   });
 });

@@ -3,10 +3,11 @@
 ## Model
 | | Free | Premium |
 |---|---|---|
-| Daily quote, favorites, sharing, reminders | ✅ | ✅ |
+| Daily quote, sharing, reminders | ✅ | ✅ |
+| Saved messages | 10 (`FREE_FAVORITES_LIMIT`) | Unlimited |
 | Sealed time capsules at once | 3 (`FREE_CAPSULE_LIMIT`) | Unlimited |
 
-Opened capsules do not count toward the limit. The limit is enforced in `app/capsule/create.tsx`
+Opened capsules do not count toward the limit. Removing a saved message is always allowed; the saved-message gate is in `app/(tabs)/index.tsx` (`/paywall?reason=favorites`). The limit is enforced in `app/capsule/create.tsx`
 (redirects to `/paywall?reason=limit`); the paywall is `app/paywall.tsx`; state lives in
 `src/context/PurchasesContext.tsx`; SDK calls in `src/services/purchaseService.ts`.
 

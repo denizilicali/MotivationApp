@@ -10,14 +10,17 @@ import { Surface } from '@/components/ui/Surface';
 import { Text } from '@/components/ui/Text';
 import { useAuth } from '@/context/AuthContext';
 import { usePreferences } from '@/context/PreferencesContext';
+import { usePurchases } from '@/context/PurchasesContext';
 import { useCapsules } from '@/hooks/useCapsules';
 import { useDailyQuote } from '@/hooks/useDailyQuote';
+import { canSaveFavorite } from '@/services/purchaseService';
 import { colors, radii, spacing } from '@/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { preferences, t } = usePreferences();
+  const { isPremium } = usePurchases();
   const {
     dailyQuote,
     favoriteIds,
@@ -45,6 +48,14 @@ export default function HomeScreen() {
     month: 'short',
     day: 'numeric',
   }).format(new Date());
+
+  const handleToggleFavorite = () => {
+    if (!canSaveFavorite(isPremium, favoriteIds.length, isFavorite)) {
+      router.push('/paywall?reason=favorites' as never);
+      return;
+    }
+    void toggleFavorite();
+  };
 
   const upcomingCapsules = [...readyCapsules, ...lockedCapsules].slice(0, 3);
 
@@ -83,7 +94,7 @@ export default function HomeScreen() {
           favoriteLabel={t.home.favorite}
           favoritedLabel={t.home.favorited}
           shareLabel={t.home.share}
-          onToggleFavorite={() => void toggleFavorite()}
+          onToggleFavorite={handleToggleFavorite}
           onShare={() => void shareTodayQuote()}
         />
 

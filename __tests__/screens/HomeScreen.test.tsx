@@ -4,6 +4,8 @@ import { Share } from 'react-native';
 import HomeScreen from '../../app/(tabs)/index';
 import { AuthProvider } from '@/context/AuthContext';
 import { PreferencesProvider } from '@/context/PreferencesContext';
+import * as PurchasesContextModule from '@/context/PurchasesContext';
+import * as dailyQuoteHook from '@/hooks/useDailyQuote';
 
 const mockPush = jest.fn();
 
@@ -16,8 +18,19 @@ jest.mock('expo-router', () => ({
 }));
 
 describe('HomeScreen (MOT-01, MOT-04, MOT-05, AUTH-01)', () => {
+  const purchasesValue = (isPremium: boolean) => ({
+    isPremium,
+    isReady: true,
+    isAvailable: true,
+    packages: [],
+    loadOfferings: jest.fn(),
+    purchase: jest.fn(),
+    restore: jest.fn(),
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
+    jest.spyOn(PurchasesContextModule, 'usePurchases').mockReturnValue(purchasesValue(false));
   });
 
   const renderScreen = () =>
@@ -54,5 +67,17 @@ describe('HomeScreen (MOT-01, MOT-04, MOT-05, AUTH-01)', () => {
     // Primary CTA routes to create capsule
     fireEvent.press(getByTestId('home-create-capsule-button'));
     expect(mockPush).toHaveBeenCalledWith('/capsule/create');
+  });
+
+  it('sends free users at the saved-message limit to the paywall', async () => {
+    const realHook = dailyQuoteHook.useDailyQuote;
+    jest.spyOn(dailyQuoteHook, 'useDailyQuote').mockImplementation(() => {
+      const base = realHook();
+      return { ...base, isFavorite: false, favoriteIds: Array.from({ length: 10 }, (_, i) => `q${i}`) };
+    });
+
+    const { getByTestId } = renderScreen();
+    fireEvent.press(getByTestId('favorite-quote-button'));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/paywall?reason=favorites'));
   });
 });

@@ -12,6 +12,9 @@ export const PREMIUM_ENTITLEMENT_ID = 'premium';
 /** Maximum simultaneously sealed capsules for free users. */
 export const FREE_CAPSULE_LIMIT = 3;
 
+/** Maximum saved messages for free users. */
+export const FREE_FAVORITES_LIMIT = 10;
+
 export interface PurchaseResult {
   ok: boolean;
   cancelled?: boolean;
@@ -56,6 +59,15 @@ export function hasPremiumEntitlement(info: CustomerInfo | null | undefined): bo
 
 export function canCreateCapsule(isPremium: boolean, activeCapsuleCount: number): boolean {
   return isPremium || activeCapsuleCount < FREE_CAPSULE_LIMIT;
+}
+
+/** Removing a saved message is always allowed; only adding a new one can be limited. */
+export function canSaveFavorite(
+  isPremium: boolean,
+  savedCount: number,
+  alreadySaved: boolean
+): boolean {
+  return isPremium || alreadySaved || savedCount < FREE_FAVORITES_LIMIT;
 }
 
 export async function getCustomerInfo(): Promise<CustomerInfo | null> {

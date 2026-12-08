@@ -11,7 +11,7 @@ import { Text } from '@/components/ui/Text';
 import { usePreferences } from '@/context/PreferencesContext';
 import { usePurchases } from '@/context/PurchasesContext';
 import { interpolate } from '@/i18n';
-import { FREE_CAPSULE_LIMIT } from '@/services/purchaseService';
+import { FREE_CAPSULE_LIMIT, FREE_FAVORITES_LIMIT } from '@/services/purchaseService';
 import { colors, radii, spacing } from '@/theme';
 
 const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
@@ -89,7 +89,11 @@ export default function PaywallScreen() {
     }
   };
 
-  const benefits = [t.premium.benefitCapsules, t.premium.benefitSupport, t.premium.benefitFuture];
+  const benefits = [
+    t.premium.benefitCapsules,
+    t.premium.benefitFavorites,
+    t.premium.benefitSupport, t.premium.benefitFuture,
+  ];
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -116,11 +120,17 @@ export default function PaywallScreen() {
           </Text>
         </View>
 
-        {reason === 'limit' ? (
+        {reason === 'limit' || reason === 'favorites' ? (
           <Surface tone="accent" style={styles.limitCard}>
-            <Text variant="bodyMedium">{t.premium.limitTitle}</Text>
+            <Text variant="bodyMedium">
+              {reason === 'limit' ? t.premium.limitTitle : t.premium.favoritesLimitTitle}
+            </Text>
             <Text variant="caption" tone="secondary">
-              {interpolate(t.premium.limitBody, { count: String(FREE_CAPSULE_LIMIT) })}
+              {reason === 'limit'
+                ? interpolate(t.premium.limitBody, { count: String(FREE_CAPSULE_LIMIT) })
+                : interpolate(t.premium.favoritesLimitBody, {
+                    count: String(FREE_FAVORITES_LIMIT),
+                  })}
             </Text>
           </Surface>
         ) : null}
