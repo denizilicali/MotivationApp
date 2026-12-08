@@ -100,7 +100,7 @@ describe('quoteService (MOT-01..MOT-05, 1000+ EN & DE philosophers/scientists)',
   it('MOT-05: invokes native share sheet with formatted quote text and author attribution', async () => {
     const shareSpy = jest
       .spyOn(Share, 'share')
-      .mockResolvedValue({ action: Share.sharedAction });
+      .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
 
     const quote = LOCAL_QUOTES[0]!;
     const shared = await shareQuote(quote);

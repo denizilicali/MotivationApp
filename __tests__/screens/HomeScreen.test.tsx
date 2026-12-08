@@ -45,7 +45,7 @@ describe('HomeScreen (MOT-01, MOT-04, MOT-05, AUTH-01)', () => {
   it('renders today’s motivational message in guest mode and supports favorite & share', async () => {
     const shareSpy = jest
       .spyOn(Share, 'share')
-      .mockResolvedValue({ action: Share.sharedAction });
+      .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
 
     const { getByTestId, getByText } = renderScreen();
 

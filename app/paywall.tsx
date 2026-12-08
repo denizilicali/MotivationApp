@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,7 +15,10 @@ import { FREE_CAPSULE_LIMIT, FREE_FAVORITES_LIMIT } from '@/services/purchaseSer
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fonts, gradients, radii, shadows, spacing } from '@/theme';
 
-const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+const TERMS_URL =
+  Platform.OS === 'android'
+    ? 'https://denizilicali.github.io/MotivationApp/terms.html'
+    : 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
 const PACKAGE_ORDER: Record<string, number> = { ANNUAL: 0, MONTHLY: 1, LIFETIME: 2 };
 

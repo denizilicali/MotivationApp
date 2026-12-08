@@ -40,6 +40,7 @@ motivation-app/
 - [Data Retention & Privacy Policy](docs/DATA_RETENTION_PRIVACY.md)
 - [Monetization & RevenueCat Setup](docs/MONETIZATION.md)
 - [Local Setup, Supabase & EAS Release Guide](docs/RELEASE_GUIDE.md)
+- [Google Play release guide](docs/PLAY_STORE.md)
 
 ## Quick Start
 ```bash

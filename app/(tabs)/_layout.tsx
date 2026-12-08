@@ -41,7 +41,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'sunny' : 'sunny-outline'}
               size={22}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -54,7 +54,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'hourglass' : 'hourglass-outline'}
               size={21}
-              color={color}
+              color={color as string}
             />
           ),
         }}
@@ -67,7 +67,7 @@ export default function TabsLayout() {
             <Ionicons
               name={focused ? 'settings' : 'settings-outline'}
               size={21}
-              color={color}
+              color={color as string}
             />
           ),
         }}
