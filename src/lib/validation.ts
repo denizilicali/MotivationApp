@@ -103,3 +103,12 @@ export function formatDisplayDateTime(isoString: string, locale: string = 'en'):
     minute: '2-digit',
   }).format(date);
 }
+
+/** Adds calendar-accurate months/days to a date (used for 1 month / 1 year / 3 year presets). */
+export function addDuration(base: Date, duration: { days?: number; months?: number }): Date {
+  const next = new Date(base.getTime());
+  if (duration.months) next.setMonth(next.getMonth() + duration.months);
+  if (duration.days) next.setDate(next.getDate() + duration.days);
+  next.setSeconds(0, 0);
+  return next;
+}

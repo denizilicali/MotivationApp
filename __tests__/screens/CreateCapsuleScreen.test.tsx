@@ -5,6 +5,7 @@ import * as AuthContextModule from '@/context/AuthContext';
 import { PreferencesProvider } from '@/context/PreferencesContext';
 import * as PurchasesContextModule from '@/context/PurchasesContext';
 import * as capsuleService from '@/services/capsuleService';
+import * as mediaService from '@/services/mediaService';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -110,5 +111,46 @@ describe('CreateCapsuleScreen (CAP-01..CAP-04)', () => {
 
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/paywall?reason=limit'));
     expect(createSpy).not.toHaveBeenCalled();
+  });
+
+  it('sends free users to the paywall when they tap the attachment button', () => {
+    const { getByTestId } = renderScreen();
+    fireEvent.press(getByTestId('media-add-button'));
+    expect(mockPush).toHaveBeenCalledWith('/paywall?reason=media');
+  });
+
+  it('lets premium users attach media and uploads it after sealing', async () => {
+    jest.spyOn(PurchasesContextModule, 'usePurchases').mockReturnValue(purchasesValue(true));
+    jest.spyOn(mediaService, 'pickMedia').mockResolvedValue([
+      { uri: 'file:///p.jpg', kind: 'image', mimeType: 'image/jpeg', sizeBytes: 2000, fileName: 'p.jpg' },
+    ]);
+    const uploadSpy = jest
+      .spyOn(mediaService, 'uploadCapsuleMedia')
+      .mockResolvedValue({ uploaded: 1, failed: 0 });
+    jest.spyOn(capsuleService, 'createLockedCapsule').mockResolvedValue({
+      id: 'cap-media-1',
+      title: 'T',
+      createdAt: '2026-12-03T12:00:00.000Z',
+      unlockAt: '2029-12-03T12:00:00.000Z',
+      openedAt: null,
+      status: 'locked',
+    });
+
+    const { getByTestId, getAllByTestId, getByText } = renderScreen();
+    fireEvent.changeText(getByTestId('capsule-title-input'), 'With photo');
+    fireEvent.changeText(getByTestId('capsule-message-input'), 'Look at this.');
+    fireEvent.press(getByTestId('media-add-button'));
+    await waitFor(() => expect(getAllByTestId('media-tile')).toHaveLength(1));
+
+    fireEvent.press(getByTestId('capsule-preview-button'));
+    expect(getByTestId('preview-media-count')).toBeTruthy();
+    fireEvent.press(getByTestId('capsule-lock-button'));
+    await waitFor(() => expect(getByText('Yes, Seal Capsule')).toBeTruthy());
+    fireEvent.press(getByText('Yes, Seal Capsule'));
+
+    await waitFor(() => {
+      expect(uploadSpy).toHaveBeenCalledWith('user-1', 'cap-media-1', expect.any(Array), expect.any(Function));
+      expect(mockReplace).toHaveBeenCalledWith('/(tabs)/capsules');
+    });
   });
 });

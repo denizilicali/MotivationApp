@@ -36,3 +36,9 @@
 
 ## Purchases (RevenueCat)
 Premium subscriptions are processed by Apple / Google. RevenueCat receives an anonymous app user ID (your account ID if signed in) and purchase receipts to determine entitlement. No capsule content, quotes, or email addresses are sent to RevenueCat.
+
+## Photos & videos in capsules
+Attachments are stored in a private Supabase Storage bucket, accessible only to their owner and only after the capsule's unlock date (enforced by database policies on server time). They are deleted when you delete the capsule or your account.
+
+## Unlock notifications
+When a capsule unlocks you receive a push notification with generic text only (never the title or content). It is sent to devices that granted notification permission, independent of the daily-reminder toggle.

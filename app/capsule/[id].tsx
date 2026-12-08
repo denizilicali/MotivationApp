@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { CapsuleSeal } from '@/components/CapsuleSeal';
+import { MediaGallery } from '@/components/MediaGallery';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ErrorStateView, LoadingView } from '@/components/ui/StateView';
@@ -20,8 +21,9 @@ import {
   listUserCapsules,
   openCapsule,
 } from '@/services/capsuleService';
+import { listCapsuleMedia, removeCapsuleMediaFiles } from '@/services/mediaService';
 import { colors, spacing } from '@/theme';
-import { CapsuleSummary, OpenedCapsule } from '@/types/models';
+import { CapsuleMedia, CapsuleSummary, OpenedCapsule } from '@/types/models';
 
 export default function CapsuleDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -31,6 +33,7 @@ export default function CapsuleDetailScreen() {
 
   const [summary, setSummary] = useState<CapsuleSummary | null>(null);
   const [openedData, setOpenedData] = useState<OpenedCapsule | null>(null);
+  const [media, setMedia] = useState<CapsuleMedia[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isOpening, setIsOpening] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -66,6 +69,7 @@ export default function CapsuleDetailScreen() {
         const opened = await openCapsule(found.id);
         setOpenedData(opened);
         revealOpacity.setValue(1);
+        void listCapsuleMedia(found.id).then(setMedia);
       } else {
         setOpenedData(null);
       }
@@ -93,6 +97,7 @@ export default function CapsuleDetailScreen() {
     try {
       const opened = await openCapsule(summary.id);
       setOpenedData(opened);
+      void listCapsuleMedia(summary.id).then(setMedia);
       setSummary({
         ...summary,
         openedAt: opened.openedAt,
@@ -120,6 +125,7 @@ export default function CapsuleDetailScreen() {
     if (!summary) return;
     setIsDeleting(true);
     try {
+      await removeCapsuleMediaFiles(summary.id);
       await deleteCapsule(summary.id);
       setShowDeleteConfirm(false);
       router.replace('/(tabs)/capsules');
@@ -274,6 +280,8 @@ export default function CapsuleDetailScreen() {
                   {openedData.content}
                 </Text>
               </Surface>
+
+              <MediaGallery media={media} />
 
               <Text variant="caption" tone="muted" align="center" style={styles.keepNote}>
                 {t.capsuleDetail.keepReadingNote}

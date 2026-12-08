@@ -100,3 +100,20 @@ jest.mock('react-native-purchases', () => ({
     removeCustomerInfoUpdateListener: jest.fn(),
   },
 }));
+
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));
+
+jest.mock('expo-video', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  return {
+    useVideoPlayer: jest.fn(() => ({ loop: false })),
+    VideoView: (props) => React.createElement(View, { testID: 'mock-video-view', ...props }),
+  };
+});
+
+jest.mock('expo-crypto', () => ({
+  randomUUID: jest.fn(() => '00000000-0000-4000-8000-000000000000'),
+}));

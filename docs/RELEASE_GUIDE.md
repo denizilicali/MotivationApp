@@ -40,7 +40,7 @@ npx expo start
 1. Link your Supabase project (or start locally with `supabase start`):
    ```bash
    supabase link --project-ref YOUR_PROJECT_REF
-   supabase db push
+   supabase db push   # also creates the private `capsule-media` storage bucket
    ```
 2. Run the PostgreSQL RLS & Security verification script against your database:
    ```bash

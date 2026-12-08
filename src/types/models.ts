@@ -54,3 +54,23 @@ export interface AuthUser {
   email: string | null;
   provider: 'apple' | 'google' | 'unknown';
 }
+
+export type MediaKind = 'image' | 'video';
+
+/** A photo/video picked on-device but not yet uploaded. */
+export interface PendingMedia {
+  uri: string;
+  kind: MediaKind;
+  mimeType: string;
+  sizeBytes: number;
+  fileName: string;
+}
+
+/** An attachment of an unlocked capsule, with a short-lived signed URL. */
+export interface CapsuleMedia {
+  id: string;
+  kind: MediaKind;
+  mimeType: string;
+  sizeBytes: number;
+  url: string;
+}

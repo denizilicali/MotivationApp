@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,6 +13,7 @@ import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/dat
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { MediaPicker } from '@/components/MediaPicker';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Surface } from '@/components/ui/Surface';
@@ -24,6 +26,7 @@ import { interpolate } from '@/i18n';
 import {
   CAPSULE_CONTENT_MAX,
   CAPSULE_TITLE_MAX,
+  addDuration,
   formatDisplayDateTime,
   validateCapsuleInput,
 } from '@/lib/validation';
@@ -34,26 +37,29 @@ import {
   loadCapsuleDraft,
   saveCapsuleDraft,
 } from '@/services/capsuleService';
+import {
+  MAX_IMAGE_BYTES,
+  MAX_MEDIA_PER_CAPSULE,
+  MAX_VIDEO_BYTES,
+  pickMedia,
+  uploadCapsuleMedia,
+  validatePendingMedia,
+} from '@/services/mediaService';
+import { registerPushToken, requestNotificationPermission } from '@/services/notificationService';
 import { canCreateCapsule } from '@/services/purchaseService';
 import { colors, radii, spacing } from '@/theme';
-
-function addDays(base: Date, days: number): Date {
-  const next = new Date(base.getTime());
-  next.setDate(next.getDate() + days);
-  next.setSeconds(0, 0);
-  return next;
-}
+import { PendingMedia } from '@/types/models';
 
 export default function CreateCapsuleScreen() {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { preferences, t } = usePreferences();
   const { isPremium } = usePurchases();
 
   const [step, setStep] = useState<'write' | 'preview'>('write');
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
-  const [unlockAt, setUnlockAt] = useState<Date>(() => addDays(new Date(), 30));
+  const [unlockAt, setUnlockAt] = useState<Date>(() => addDuration(new Date(), { months: 1 }));
 
   const [pickerMode, setPickerMode] = useState<'date' | 'time' | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
@@ -65,6 +71,9 @@ export default function CreateCapsuleScreen() {
   const [showLockConfirm, setShowLockConfirm] = useState(false);
   const [isLocking, setIsLocking] = useState(false);
   const [draftRestored, setDraftRestored] = useState(false);
+  const [media, setMedia] = useState<PendingMedia[]>([]);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
 
   // Restore any unsaved draft (Capsule state #1: Draft)
   useEffect(() => {
@@ -166,21 +175,76 @@ export default function CreateCapsuleScreen() {
     setShowLockConfirm(true);
   };
 
+  const mbOf = (bytes: number) => String(Math.round(bytes / (1024 * 1024)));
+  const mediaTokens = {
+    max: String(MAX_MEDIA_PER_CAPSULE),
+    img: mbOf(MAX_IMAGE_BYTES),
+    vid: mbOf(MAX_VIDEO_BYTES),
+  };
+
+  const handleAddMedia = async () => {
+    setMediaError(null);
+    if (!isPremium) {
+      router.push('/paywall?reason=media' as never);
+      return;
+    }
+    const picked = await pickMedia(MAX_MEDIA_PER_CAPSULE - media.length);
+    if (picked.length === 0) return;
+    const next = [...media, ...picked];
+    const problem = validatePendingMedia(next);
+    if (problem === 'too_many') setMediaError(interpolate(t.media.errTooMany, mediaTokens));
+    else if (problem === 'too_large') setMediaError(interpolate(t.media.errTooLarge, mediaTokens));
+    else if (problem === 'unsupported') setMediaError(t.media.errUnsupported);
+    if (problem) return;
+    setMedia(next);
+  };
+
+  const handleRemoveMedia = (index: number) => {
+    setMedia((prev) => prev.filter((_, i) => i !== index));
+    setMediaError(null);
+  };
+
   const handleConfirmLock = async () => {
     setIsLocking(true);
     setSubmitError(null);
 
     try {
-      await createLockedCapsule({
+      const capsule = await createLockedCapsule({
         title,
         content,
         unlockAt,
       });
+
+      // Premium attachments: upload after the capsule exists, then register server-side
+      let failedUploads = 0;
+      if (isPremium && media.length > 0 && user) {
+        setUploadProgress({ done: 0, total: media.length });
+        const result = await uploadCapsuleMedia(user.id, capsule.id, media, (done, total) =>
+          setUploadProgress({ done, total })
+        );
+        failedUploads = result.failed;
+      }
+
+      // Make sure the unlock alert can reach this device (asks for permission once)
+      if (user) {
+        void requestNotificationPermission().then((state) => {
+          if (state === 'granted') void registerPushToken(user.id);
+        });
+      }
+
       setShowLockConfirm(false);
+      setUploadProgress(null);
+      if (failedUploads > 0) {
+        Alert.alert(
+          t.createCapsule.title,
+          interpolate(t.media.partialFail, { failed: String(failedUploads) })
+        );
+      }
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.replace('/(tabs)/capsules');
     } catch (err) {
       setShowLockConfirm(false);
+      setUploadProgress(null);
       if (err instanceof CapsuleServiceError) {
         setSubmitError(err.message);
       } else {
@@ -194,10 +258,12 @@ export default function CreateCapsuleScreen() {
   const formattedUnlock = formatDisplayDateTime(unlockAt.toISOString(), preferences.language);
 
   const presets = [
-    { label: t.createCapsule.quick1Week, days: 7 },
-    { label: t.createCapsule.quick1Month, days: 30 },
-    { label: t.createCapsule.quick6Months, days: 180 },
-    { label: t.createCapsule.quick1Year, days: 365 },
+    { key: '1w', label: t.createCapsule.quick1Week, duration: { days: 7 } },
+    { key: '1m', label: t.createCapsule.quick1Month, duration: { months: 1 } },
+    { key: '6m', label: t.createCapsule.quick6Months, duration: { months: 6 } },
+    { key: '1y', label: t.createCapsule.quick1Year, duration: { months: 12 } },
+    { key: '3y', label: t.createCapsule.quick3Years, duration: { months: 36 } },
+    { key: '5y', label: t.createCapsule.quick5Years, duration: { months: 60 } },
   ];
 
   return (
@@ -267,6 +333,22 @@ export default function CreateCapsuleScreen() {
 
               <View style={styles.fieldGap} />
 
+              <MediaPicker
+                items={media}
+                maxItems={MAX_MEDIA_PER_CAPSULE}
+                isPremium={isPremium}
+                label={t.media.sectionTitle}
+                addLabel={t.media.add}
+                premiumLabel={t.media.addPremium}
+                helper={interpolate(t.media.helper, mediaTokens)}
+                removeLabel={t.media.remove}
+                error={mediaError}
+                onAdd={() => void handleAddMedia()}
+                onRemove={handleRemoveMedia}
+              />
+
+              <View style={styles.fieldGap} />
+
               <Text variant="overline" tone="secondary" style={styles.unlockLabel}>
                 {t.createCapsule.unlockLabel}
               </Text>
@@ -274,10 +356,10 @@ export default function CreateCapsuleScreen() {
               <View style={styles.presetRow}>
                 {presets.map((preset) => (
                   <Pressable
-                    key={preset.days}
+                    key={preset.key}
                     accessibilityRole="button"
                     onPress={() => {
-                      setUnlockAt(addDays(new Date(), preset.days));
+                      setUnlockAt(addDuration(new Date(), preset.duration));
                       setFieldErrors((p) => ({ ...p, unlockAt: undefined }));
                     }}
                     style={styles.presetPill}
@@ -370,6 +452,11 @@ export default function CreateCapsuleScreen() {
                 <Text variant="letterBody" style={styles.previewBody}>
                   {content.trim()}
                 </Text>
+                {media.length > 0 ? (
+                  <Text variant="caption" tone="accent" style={styles.previewBody} testID="preview-media-count">
+                    {interpolate(t.media.previewCount, { count: String(media.length) })}
+                  </Text>
+                ) : null}
               </Surface>
 
               {!isAuthenticated ? (
@@ -412,7 +499,14 @@ export default function CreateCapsuleScreen() {
       <ConfirmDialog
         visible={showLockConfirm}
         title={t.createCapsule.confirmTitle}
-        body={interpolate(t.createCapsule.confirmBody, { date: formattedUnlock })}
+        body={
+          uploadProgress
+            ? interpolate(t.media.uploading, {
+                done: String(uploadProgress.done),
+                total: String(uploadProgress.total),
+              })
+            : interpolate(t.createCapsule.confirmBody, { date: formattedUnlock })
+        }
         confirmLabel={t.createCapsule.confirmAction}
         cancelLabel={t.common.cancel}
         loading={isLocking}

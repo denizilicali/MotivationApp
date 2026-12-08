@@ -5,11 +5,18 @@
 |---|---|---|
 | Daily quote, sharing, reminders | ✅ | ✅ |
 | Saved messages | 10 (`FREE_FAVORITES_LIMIT`) | Unlimited |
+| Photos & videos in capsules | ❌ | ✅ up to 6 per capsule (photos ≤ 20 MB, videos ≤ 50 MB) |
 | Sealed time capsules at once | 3 (`FREE_CAPSULE_LIMIT`) | Unlimited |
 
 Opened capsules do not count toward the limit. Removing a saved message is always allowed; the saved-message gate is in `app/(tabs)/index.tsx` (`/paywall?reason=favorites`). The limit is enforced in `app/capsule/create.tsx`
 (redirects to `/paywall?reason=limit`); the paywall is `app/paywall.tsx`; state lives in
 `src/context/PurchasesContext.tsx`; SDK calls in `src/services/purchaseService.ts`.
+
+## Photo & video attachments (Premium)
+- UI: `src/components/MediaPicker.tsx` (create screen), `src/components/MediaGallery.tsx` (opened capsule); logic: `src/services/mediaService.ts`.
+- Storage: private bucket `capsule-media` (created by migration `20261208000001_capsule_media.sql`), paths `{user_id}/{capsule_id}/{uuid}.ext`.
+- Security (verified by `supabase/tests/capsule_media_test.sql`): files are unreadable until the capsule's `unlock_at` (server time), unreadable by other users, and can only be attached within 30 minutes of sealing. Deleting a capsule or the account removes the files.
+- The premium check for attachments is client-side (like the other limits); the server enforces ownership, count (6) and size/type limits.
 
 ## One-time setup (RevenueCat dashboard)
 1. Create a project at https://app.revenuecat.com and add an **iOS** app (bundle ID `com.keepsake.motivationcapsule`) and an **Android** app (package `com.keepsake.motivationcapsule`).

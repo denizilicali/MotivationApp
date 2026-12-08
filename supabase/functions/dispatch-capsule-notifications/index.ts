@@ -87,10 +87,12 @@ Deno.serve(async (req: Request) => {
 
   for (const job of claimed) {
     try {
-      // Check if user still has notifications enabled and at least one push token
+      // Capsule unlock alerts are sent whenever the device has a registered push token
+      // (the user granted OS notification permission). They are independent from the
+      // optional daily-reminder toggle (profiles.notification_enabled).
       const { data: profile } = await supabase
         .from('profiles')
-        .select('notification_enabled, language')
+        .select('language')
         .eq('id', job.user_id)
         .single();
 
@@ -99,10 +101,10 @@ Deno.serve(async (req: Request) => {
         .select('expo_push_token')
         .eq('user_id', job.user_id);
 
-      if (!profile?.notification_enabled || !tokens || tokens.length === 0) {
+      if (!tokens || tokens.length === 0) {
         await supabase
           .from('notification_jobs')
-          .update({ status: 'cancelled', last_error: 'No active push token or notifications disabled' })
+          .update({ status: 'cancelled', last_error: 'No registered push token' })
           .eq('id', job.job_id);
         skippedCount++;
         continue;
@@ -123,7 +125,7 @@ Deno.serve(async (req: Request) => {
           body: 'Un mensaje de tu yo del pasado está esperando a ser abierto.',
         },
       };
-      const copy = copyByLang[profile.language] ?? copyByLang.en;
+      const copy = copyByLang[profile?.language ?? 'en'] ?? copyByLang.en;
 
       const messages: ExpoPushMessage[] = tokens.map((t: { expo_push_token: string }) => ({
         to: t.expo_push_token,

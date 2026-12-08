@@ -164,6 +164,28 @@ export interface Database {
           server_now: string;
         }>;
       };
+      add_capsule_media: {
+        Args: {
+          p_capsule_id: string;
+          p_kind: string;
+          p_storage_path: string;
+          p_mime_type: string;
+          p_size_bytes: number;
+        };
+        Returns: string;
+      };
+      list_capsule_media: {
+        Args: {
+          p_capsule_id: string;
+        };
+        Returns: Array<{
+          id: string;
+          kind: string;
+          storage_path: string;
+          mime_type: string;
+          size_bytes: number;
+        }>;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

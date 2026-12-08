@@ -91,6 +91,7 @@ export default function PaywallScreen() {
 
   const benefits = [
     t.premium.benefitCapsules,
+    t.premium.benefitMedia,
     t.premium.benefitFavorites,
     t.premium.benefitSupport, t.premium.benefitFuture,
   ];
@@ -120,14 +121,20 @@ export default function PaywallScreen() {
           </Text>
         </View>
 
-        {reason === 'limit' || reason === 'favorites' ? (
+        {reason === 'limit' || reason === 'favorites' || reason === 'media' ? (
           <Surface tone="accent" style={styles.limitCard}>
             <Text variant="bodyMedium">
-              {reason === 'limit' ? t.premium.limitTitle : t.premium.favoritesLimitTitle}
+              {reason === 'limit'
+                ? t.premium.limitTitle
+                : reason === 'media'
+                ? t.premium.mediaLimitTitle
+                : t.premium.favoritesLimitTitle}
             </Text>
             <Text variant="caption" tone="secondary">
               {reason === 'limit'
                 ? interpolate(t.premium.limitBody, { count: String(FREE_CAPSULE_LIMIT) })
+                : reason === 'media'
+                ? t.premium.mediaLimitBody
                 : interpolate(t.premium.favoritesLimitBody, {
                     count: String(FREE_FAVORITES_LIMIT),
                   })}

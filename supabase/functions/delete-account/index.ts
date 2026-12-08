@@ -55,6 +55,19 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
+  // Remove the user's private capsule media files (storage objects are not removed by DB cascades)
+  try {
+    const bucket = adminClient.storage.from('capsule-media');
+    const { data: folders } = await bucket.list(user.id, { limit: 1000 });
+    for (const folder of folders ?? []) {
+      const { data: files } = await bucket.list(`${user.id}/${folder.name}`, { limit: 1000 });
+      const paths = (files ?? []).map((f: { name: string }) => `${user.id}/${folder.name}/${f.name}`);
+      if (paths.length > 0) await bucket.remove(paths);
+    }
+  } catch (err) {
+    console.error('Media cleanup failed', { message: err instanceof Error ? err.message : 'unknown' });
+  }
+
   const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
 
   if (deleteError) {

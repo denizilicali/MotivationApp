@@ -85,3 +85,17 @@ describe('validation (CAP-01, CAP-02, CAP-03)', () => {
     expect(formatNotificationTime(7, 5)).toBe('07:05');
   });
 });
+
+import { addDuration } from '@/lib/validation';
+
+describe('addDuration', () => {
+  it('adds calendar-accurate months and years', () => {
+    const base = new Date(2026, 0, 15, 10, 30, 45);
+    expect(addDuration(base, { months: 1 }).getMonth()).toBe(1);
+    const threeYears = addDuration(base, { months: 36 });
+    expect(threeYears.getFullYear()).toBe(2029);
+    expect(threeYears.getMonth()).toBe(0);
+    expect(threeYears.getDate()).toBe(15);
+    expect(addDuration(base, { days: 7 }).getDate()).toBe(22);
+  });
+});
