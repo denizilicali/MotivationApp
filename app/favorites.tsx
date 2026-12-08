@@ -116,7 +116,6 @@ const styles = StyleSheet.create({
   },
   authorText: {
     marginBottom: spacing.md,
-    fontWeight: '500',
   },
   cardFooter: {
     flexDirection: 'row',
@@ -133,6 +132,5 @@ const styles = StyleSheet.create({
   },
   actionText: {
     marginLeft: 5,
-    fontWeight: '500',
   },
 });

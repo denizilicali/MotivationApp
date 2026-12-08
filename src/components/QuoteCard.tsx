@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '@/components/ui/Text';
-import { colors, radii, shadows, spacing } from '@/theme';
+import { colors, fonts, gradients, radii, shadows, spacing } from '@/theme';
 import { Quote } from '@/types/models';
 
 export interface QuoteCardProps {
@@ -52,30 +53,47 @@ export function QuoteCard({
 
   return (
     <Animated.View style={[styles.card, { opacity: fadeAnim }]}>
+      <LinearGradient
+        colors={gradients.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+      <LinearGradient
+        colors={gradients.heroGlow}
+        start={{ x: 1, y: 0 }}
+        end={{ x: 0.2, y: 0.7 }}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+      <Text style={styles.ornament} accessibilityElementsHidden importantForAccessibility="no">
+        “
+      </Text>
+
       <View style={styles.headerRow}>
-        <Text variant="overline" tone="accent">
-          {eyebrow}
-        </Text>
-        <Text variant="caption" tone="muted">
+        <View style={styles.eyebrowWrap}>
+          <View style={styles.eyebrowDot} />
+          <Text variant="overline" style={styles.eyebrow}>
+            {eyebrow}
+          </Text>
+        </View>
+        <Text variant="caption" style={styles.date}>
           {dateLabel}
         </Text>
       </View>
 
-      <View style={styles.divider} />
-
       <Text variant="quoteDisplay" style={styles.quoteText} testID="daily-quote-text">
-        “{quote.text}”
+        {quote.text}
       </Text>
 
       {quote.author ? (
-        <Text
-          variant="bodyMedium"
-          tone="secondary"
-          style={styles.authorText}
-          testID="daily-quote-author"
-        >
-          — {quote.author}
-        </Text>
+        <View style={styles.authorRow}>
+          <View style={styles.authorRule} />
+          <Text variant="bodyMedium" style={styles.authorText} testID="daily-quote-author">
+            {quote.author}
+          </Text>
+        </View>
       ) : null}
 
       <View style={styles.actionsRow}>
@@ -92,13 +110,12 @@ export function QuoteCard({
         >
           <Ionicons
             name={isFavorite ? 'heart' : 'heart-outline'}
-            size={18}
-            color={isFavorite ? colors.accent : colors.inkSecondary}
+            size={17}
+            color={isFavorite ? colors.night : colors.goldSoft}
           />
           <Text
             variant="caption"
-            tone={isFavorite ? 'accent' : 'secondary'}
-            style={styles.actionLabel}
+            style={[styles.actionLabel, isFavorite && styles.actionLabelActive]}
           >
             {isFavorite ? favoritedLabel : favoriteLabel}
           </Text>
@@ -109,13 +126,10 @@ export function QuoteCard({
           accessibilityLabel={shareLabel}
           onPress={handleShare}
           testID="share-quote-button"
-          style={({ pressed }) => [
-            styles.actionButton,
-            pressed && styles.actionButtonPressed,
-          ]}
+          style={({ pressed }) => [styles.actionButton, pressed && styles.actionButtonPressed]}
         >
-          <Ionicons name="share-outline" size={18} color={colors.inkSecondary} />
-          <Text variant="caption" tone="secondary" style={styles.actionLabel}>
+          <Ionicons name="share-outline" size={17} color={colors.goldSoft} />
+          <Text variant="caption" style={styles.actionLabel}>
             {shareLabel}
           </Text>
         </Pressable>
@@ -126,29 +140,56 @@ export function QuoteCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    backgroundColor: colors.night,
+    borderRadius: 28,
     padding: spacing.xl,
-    ...shadows.subtle,
+    overflow: 'hidden',
+    ...shadows.lifted,
+  },
+  ornament: {
+    position: 'absolute',
+    bottom: -62,
+    right: 14,
+    fontFamily: fonts.serif,
+    fontSize: 150,
+    lineHeight: 170,
+    color: colors.gold,
+    opacity: 0.12,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: spacing.lg,
   },
-  divider: {
-    height: 1,
-    backgroundColor: colors.borderSubtle,
-    marginVertical: spacing.lg,
+  eyebrowWrap: { flexDirection: 'row', alignItems: 'center' },
+  eyebrowDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.gold,
+    marginRight: 8,
   },
+  eyebrow: { color: colors.gold },
+  date: { color: 'rgba(251,248,242,0.55)' },
   quoteText: {
-    marginBottom: spacing.md,
+    color: colors.inkInverse,
+    marginBottom: spacing.lg,
+  },
+  authorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.xl,
+  },
+  authorRule: {
+    width: 28,
+    height: 1,
+    backgroundColor: colors.gold,
+    marginRight: spacing.sm,
   },
   authorText: {
-    marginBottom: spacing.xl,
-    letterSpacing: 0.2,
+    color: colors.goldSoft,
+    letterSpacing: 0.3,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -158,22 +199,22 @@ const styles = StyleSheet.create({
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.xs,
+    paddingVertical: 9,
     paddingHorizontal: spacing.md,
     borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: 'rgba(230,211,174,0.28)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
   },
   actionButtonActive: {
-    borderColor: '#DCCAB1',
-    backgroundColor: colors.accentSoft,
+    borderColor: colors.gold,
+    backgroundColor: colors.gold,
   },
-  actionButtonPressed: {
-    opacity: 0.75,
-  },
+  actionButtonPressed: { opacity: 0.75 },
   actionLabel: {
-    marginLeft: 6,
-    fontWeight: '500',
+    marginLeft: 7,
+    color: colors.goldSoft,
+    fontFamily: fonts.sansMedium,
   },
+  actionLabelActive: { color: colors.night },
 });

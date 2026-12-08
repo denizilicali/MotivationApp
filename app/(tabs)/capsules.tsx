@@ -241,7 +241,6 @@ const styles = StyleSheet.create({
     borderColor: colors.inkPrimary,
   },
   filterText: {
-    fontWeight: '500',
   },
   listContent: {
     paddingHorizontal: spacing.lg,

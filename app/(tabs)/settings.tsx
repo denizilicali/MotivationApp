@@ -368,7 +368,6 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   deniedTitle: {
-    fontWeight: '600',
     marginBottom: 2,
   },
   deniedBody: {
@@ -379,7 +378,6 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   openSettingsText: {
-    fontWeight: '600',
   },
   langLabel: {
     marginBottom: spacing.xs,

@@ -14,7 +14,8 @@ import { usePurchases } from '@/context/PurchasesContext';
 import { useCapsules } from '@/hooks/useCapsules';
 import { useDailyQuote } from '@/hooks/useDailyQuote';
 import { canSaveFavorite } from '@/services/purchaseService';
-import { colors, radii, spacing } from '@/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, fonts, gradients, radii, shadows, spacing } from '@/theme';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -73,7 +74,12 @@ export default function HomeScreen() {
         }
       >
         <View style={styles.topBar}>
-          <Text variant="titleMedium">{t.appName}</Text>
+          <View style={styles.wordmark}>
+            <View style={styles.wordmarkMark}>
+              <Ionicons name="hourglass-outline" size={14} color={colors.gold} />
+            </View>
+            <Text variant="titleMedium">{t.appName}</Text>
+          </View>
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/favorites')}
@@ -121,7 +127,15 @@ export default function HomeScreen() {
           </Pressable>
         ) : null}
 
-        <Surface tone="subtle" style={styles.writeCard}>
+        <Surface elevated style={styles.writeCard}>
+          <LinearGradient
+            colors={gradients.paper}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <View style={styles.writeBadge}>
+            <Ionicons name="create-outline" size={18} color={colors.accent} />
+          </View>
           <Text variant="titleMedium" style={styles.writeTitle}>
             {t.home.writeTitle}
           </Text>
@@ -206,14 +220,15 @@ const styles = StyleSheet.create({
   savedChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     paddingHorizontal: spacing.sm,
     paddingVertical: 6,
     borderRadius: radii.pill,
   },
   savedChipText: {
     marginLeft: 5,
-    fontWeight: '500',
   },
   readyBannerWrap: {
     marginTop: spacing.md,
@@ -242,6 +257,28 @@ const styles = StyleSheet.create({
   },
   writeCard: {
     marginTop: spacing.lg,
+    overflow: 'hidden',
+    borderRadius: 24,
+    padding: spacing.lg,
+    borderColor: colors.border,
+  },
+  writeBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+  },
+  wordmark: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  wordmarkMark: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.night,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   writeTitle: {
     marginBottom: spacing.xs,
@@ -263,7 +300,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   viewAllText: {
-    fontWeight: '500',
   },
   emptyUpcomingCard: {
     paddingVertical: spacing.lg,

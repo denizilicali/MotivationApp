@@ -6,18 +6,20 @@ import { Platform } from 'react-native';
  * Designed for calm, editorial clarity with generous negative space.
  */
 export const colors = {
-  background: '#FAF8F5',
+  background: '#F8F4ED',
   surface: '#FFFFFF',
-  surfaceSubtle: '#F3EFE9',
-  surfaceMuted: '#EAE4DB',
+  surfaceSubtle: '#F1EBE1',
+  surfaceMuted: '#E7DFD1',
 
   inkPrimary: '#1C1B18',
   inkSecondary: '#5C5850',
   inkMuted: '#8B857B',
-  inkInverse: '#FAF8F5',
+  inkInverse: '#FBF8F2',
 
-  accent: '#8C6D46', // Warm antique bronze
-  accentSoft: '#F2EADF',
+  accent: '#8C6638', // Warm antique bronze
+  accentSoft: '#F3E9D8',
+  gold: '#C9A268', // Highlight gold for ornaments on dark surfaces
+  goldSoft: '#E6D3AE',
   accentPressed: '#725736',
 
   sage: '#4A6B5D', // Ready / unlocked calm accent
@@ -26,10 +28,23 @@ export const colors = {
   terracotta: '#A94E3E', // Destructive / error
   terracottaSoft: '#F8EAE7',
 
-  border: '#E6E0D6',
-  borderSubtle: '#EFEAE2',
+  border: '#E3DACA',
+  borderSubtle: '#ECE5D8',
+
+  night: '#17130F', // Deep ink for hero surfaces
+  nightRaised: '#2A2219',
 
   overlay: 'rgba(28, 27, 24, 0.45)',
+} as const;
+
+/** Gradient stops for expo-linear-gradient (hero cards, primary actions, premium surfaces). */
+export const gradients = {
+  hero: ['#2E251B', '#17130F'] as const,
+  heroGlow: ['rgba(201,162,104,0.28)', 'rgba(201,162,104,0)'] as const,
+  primary: ['#2A2219', '#14110D'] as const,
+  gold: ['#D2AE74', '#A67C42'] as const,
+  paper: ['#FBF8F2', '#F4EEE3'] as const,
+  sage: ['#5B7F70', '#3F5E50'] as const,
 } as const;
 
 export const spacing = {
@@ -49,78 +64,71 @@ export const radii = {
   pill: 999,
 } as const;
 
-const serifFont = Platform.select({
-  ios: 'Georgia',
-  android: 'serif',
-  default: 'Georgia',
-});
+/**
+ * Custom fonts are loaded in app/_layout.tsx via @expo-google-fonts.
+ * Display: Playfair Display (editorial serif). UI: Inter.
+ */
+export const fonts = {
+  serif: 'PlayfairDisplay_400Regular',
+  serifMedium: 'PlayfairDisplay_500Medium',
+  serifItalic: 'PlayfairDisplay_400Regular_Italic',
+  sans: 'Inter_400Regular',
+  sansMedium: 'Inter_500Medium',
+  sansSemibold: 'Inter_600SemiBold',
+} as const;
 
-const sansFont = Platform.select({
-  ios: 'System',
-  android: 'sans-serif',
-  default: 'System',
-});
+const serifFont = fonts.serif;
 
 export const typography = {
   quoteDisplay: {
-    fontFamily: serifFont,
-    fontSize: 26,
-    lineHeight: 38,
+    fontFamily: fonts.serif,
+    fontSize: 27,
+    lineHeight: 40,
     letterSpacing: -0.2,
-    fontWeight: '400' as const,
   },
   letterBody: {
-    fontFamily: serifFont,
+    fontFamily: fonts.serif,
     fontSize: 18,
-    lineHeight: 30,
-    letterSpacing: 0,
-    fontWeight: '400' as const,
+    lineHeight: 31,
   },
   titleLarge: {
-    fontFamily: serifFont,
-    fontSize: 28,
-    lineHeight: 36,
-    letterSpacing: -0.3,
-    fontWeight: '400' as const,
+    fontFamily: fonts.serifMedium,
+    fontSize: 30,
+    lineHeight: 38,
+    letterSpacing: -0.4,
   },
   titleMedium: {
-    fontFamily: serifFont,
-    fontSize: 21,
-    lineHeight: 28,
-    letterSpacing: -0.1,
-    fontWeight: '400' as const,
+    fontFamily: fonts.serifMedium,
+    fontSize: 22,
+    lineHeight: 30,
+    letterSpacing: -0.2,
   },
   heading: {
-    fontFamily: sansFont,
-    fontSize: 17,
-    lineHeight: 24,
+    fontFamily: fonts.sansSemibold,
+    fontSize: 16,
+    lineHeight: 23,
     letterSpacing: -0.1,
-    fontWeight: '600' as const,
   },
   body: {
-    fontFamily: sansFont,
+    fontFamily: fonts.sans,
     fontSize: 15,
-    lineHeight: 22,
-    fontWeight: '400' as const,
+    lineHeight: 23,
   },
   bodyMedium: {
-    fontFamily: sansFont,
+    fontFamily: fonts.sansMedium,
     fontSize: 15,
     lineHeight: 22,
-    fontWeight: '500' as const,
   },
   caption: {
-    fontFamily: sansFont,
+    fontFamily: fonts.sans,
     fontSize: 13,
-    lineHeight: 18,
-    fontWeight: '400' as const,
+    lineHeight: 19,
   },
   overline: {
-    fontFamily: sansFont,
+    fontFamily: fonts.sansSemibold,
     fontSize: 11,
     lineHeight: 16,
-    letterSpacing: 1.2,
-    fontWeight: '600' as const,
+    letterSpacing: 1.6,
     textTransform: 'uppercase' as const,
   },
 } as const;
@@ -129,25 +137,25 @@ export const shadows = {
   subtle: Platform.select({
     ios: {
       shadowColor: '#1C1B18',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.04,
-      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.06,
+      shadowRadius: 14,
     },
     android: {
       elevation: 1,
     },
-    default: {},
+    default: { boxShadow: '0 4px 14px rgba(28,27,24,0.06)' },
   }),
   lifted: Platform.select({
     ios: {
       shadowColor: '#1C1B18',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.08,
-      shadowRadius: 18,
+      shadowOffset: { width: 0, height: 14 },
+      shadowOpacity: 0.16,
+      shadowRadius: 28,
     },
     android: {
       elevation: 3,
     },
-    default: {},
+    default: { boxShadow: '0 14px 28px rgba(28,27,24,0.16)' },
   }),
 } as const;

@@ -12,7 +12,8 @@ import { usePreferences } from '@/context/PreferencesContext';
 import { usePurchases } from '@/context/PurchasesContext';
 import { interpolate } from '@/i18n';
 import { FREE_CAPSULE_LIMIT, FREE_FAVORITES_LIMIT } from '@/services/purchaseService';
-import { colors, radii, spacing } from '@/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, fonts, gradients, radii, shadows, spacing } from '@/theme';
 
 const TERMS_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 
@@ -89,11 +90,12 @@ export default function PaywallScreen() {
     }
   };
 
-  const benefits = [
-    t.premium.benefitCapsules,
-    t.premium.benefitMedia,
-    t.premium.benefitFavorites,
-    t.premium.benefitSupport, t.premium.benefitFuture,
+  const benefits: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
+    { icon: 'hourglass-outline', text: t.premium.benefitCapsules },
+    { icon: 'images-outline', text: t.premium.benefitMedia },
+    { icon: 'heart-outline', text: t.premium.benefitFavorites },
+    { icon: 'leaf-outline', text: t.premium.benefitSupport },
+    { icon: 'sparkles-outline', text: t.premium.benefitFuture },
   ];
 
   return (
@@ -112,11 +114,30 @@ export default function PaywallScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
-          <Ionicons name="hourglass-outline" size={40} color={colors.accent} />
-          <Text variant="titleLarge" align="center" style={styles.title}>
+          <LinearGradient
+            colors={gradients.hero}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <LinearGradient
+            colors={gradients.heroGlow}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+          <LinearGradient colors={gradients.gold} style={styles.heroIcon}>
+            <Ionicons name="sparkles" size={26} color={colors.night} />
+          </LinearGradient>
+          <Text variant="overline" style={styles.heroEyebrow}>
+            {t.premium.badge}
+          </Text>
+          <Text variant="titleLarge" align="center" style={styles.heroTitle}>
             {t.premium.title}
           </Text>
-          <Text variant="body" tone="secondary" align="center">
+          <Text variant="body" align="center" style={styles.heroSubtitle}>
             {t.premium.subtitle}
           </Text>
         </View>
@@ -144,10 +165,12 @@ export default function PaywallScreen() {
 
         <Surface style={styles.benefits}>
           {benefits.map((benefit) => (
-            <View key={benefit} style={styles.benefitRow}>
-              <Ionicons name="checkmark-circle" size={20} color={colors.sage} />
+            <View key={benefit.text} style={styles.benefitRow}>
+              <View style={styles.benefitIcon}>
+                <Ionicons name={benefit.icon} size={16} color={colors.accent} />
+              </View>
               <Text variant="body" style={styles.benefitText}>
-                {benefit}
+                {benefit.text}
               </Text>
             </View>
           ))}
@@ -175,6 +198,9 @@ export default function PaywallScreen() {
                   style={[styles.plan, selected && styles.planSelected]}
                   testID={`plan-${pkg.packageType}`}
                 >
+                  <View style={[styles.radio, selected && styles.radioSelected]}>
+                    {selected ? <View style={styles.radioDot} /> : null}
+                  </View>
                   <View style={styles.planInfo}>
                     <Text variant="bodyMedium">{pkg.product.title.replace(/\s*\(.*\)$/, '')}</Text>
                     {pkg.packageType === 'ANNUAL' ? (
@@ -244,11 +270,51 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   content: { padding: spacing.lg, gap: spacing.md },
-  hero: { alignItems: 'center', gap: spacing.xs, marginBottom: spacing.sm },
+  hero: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    borderRadius: 28,
+    overflow: 'hidden',
+    backgroundColor: colors.night,
+    ...shadows.lifted,
+  },
+  heroIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
+  },
+  heroEyebrow: { color: colors.gold },
+  heroTitle: { color: colors.inkInverse },
+  heroSubtitle: { color: colors.goldSoft },
   title: { marginTop: spacing.xs },
   limitCard: { gap: spacing.xxs },
   benefits: { gap: spacing.sm },
   benefitRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  benefitIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.accentSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing.sm,
+  },
+  radioSelected: { borderColor: colors.accent },
+  radioDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.accent },
   benefitText: { flex: 1 },
   centerBlock: { gap: spacing.sm, alignItems: 'center' },
   plans: { gap: spacing.sm },
@@ -258,11 +324,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: spacing.md,
     borderRadius: radii.lg,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  planSelected: { borderColor: colors.accent, borderWidth: 2 },
+  planSelected: { borderColor: colors.accent, borderWidth: 2, backgroundColor: colors.accentSoft },
   planInfo: { flex: 1, gap: 2 },
   planPrice: { alignItems: 'flex-end' },
   legal: { marginTop: spacing.sm },

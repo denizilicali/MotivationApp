@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '@/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, gradients, shadows } from '@/theme';
 
 export function CapsuleSeal({
   state,
@@ -46,13 +47,18 @@ export function CapsuleSeal({
           { transform: [{ scale: pulse }] },
         ]}
       >
-        <View style={[styles.innerSeal, isReady && styles.innerSealReady]}>
+        <LinearGradient
+          colors={isReady ? gradients.sage : state === 'opened' ? gradients.paper : gradients.hero}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.innerSeal}
+        >
           <Ionicons
             name={iconName}
-            size={32}
-            color={isReady ? colors.sage : colors.accent}
+            size={34}
+            color={state === 'opened' ? colors.accent : isReady ? colors.inkInverse : colors.gold}
           />
-        </View>
+        </LinearGradient>
       </Animated.View>
     </View>
   );
@@ -62,30 +68,28 @@ const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 20,
+    marginVertical: 24,
   },
   outerRing: {
-    width: 112,
-    height: 112,
-    borderRadius: 56,
+    width: 124,
+    height: 124,
+    borderRadius: 62,
     backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.goldSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   outerRingReady: {
     backgroundColor: colors.sageSoft,
+    borderColor: '#B8D1C4',
   },
   innerSeal: {
-    width: 78,
-    height: 78,
-    borderRadius: 39,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: '#DFD2BE',
+    width: 88,
+    height: 88,
+    borderRadius: 44,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  innerSealReady: {
-    borderColor: '#B8D1C4',
+    ...shadows.lifted,
   },
 });

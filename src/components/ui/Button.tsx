@@ -7,8 +7,9 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import * as Haptics from 'expo-haptics';
-import { colors, radii, spacing } from '@/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import * as Haptics from '@/lib/haptics';
+import { colors, fonts, gradients, radii, shadows, spacing } from '@/theme';
 import { Text } from './Text';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -68,6 +69,15 @@ export function Button({
       ]}
       {...rest}
     >
+      {variant === 'primary' ? (
+        <LinearGradient
+          colors={gradients.primary}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+      ) : null}
       {loading ? (
         <ActivityIndicator
           size="small"
@@ -115,15 +125,19 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
   },
   primary: {
-    backgroundColor: colors.inkPrimary,
+    backgroundColor: colors.night,
+    overflow: 'hidden',
+    ...shadows.lifted,
   },
   primaryPressed: {
-    backgroundColor: '#32302B',
+    opacity: 0.88,
+    transform: [{ scale: 0.985 }],
   },
   secondary: {
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
+    ...shadows.subtle,
   },
   secondaryPressed: {
     backgroundColor: colors.surfaceSubtle,
@@ -152,6 +166,7 @@ const styles = StyleSheet.create({
     marginRight: spacing.xs,
   },
   label: {
-    fontWeight: '600',
+    fontFamily: fonts.sansSemibold,
+    letterSpacing: 0.2,
   },
 });

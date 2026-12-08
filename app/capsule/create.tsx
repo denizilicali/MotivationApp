@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { MediaPicker } from '@/components/MediaPicker';
@@ -590,7 +590,6 @@ const styles = StyleSheet.create({
   },
   pickerTriggerText: {
     marginLeft: 6,
-    fontWeight: '500',
   },
   nativePickerWrap: {
     marginTop: spacing.sm,

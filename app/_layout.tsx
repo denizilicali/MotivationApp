@@ -1,8 +1,16 @@
 import React, { useEffect } from 'react';
+import { Platform, View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as Notifications from 'expo-notifications';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useFonts } from 'expo-font';
+import {
+  PlayfairDisplay_400Regular,
+  PlayfairDisplay_400Regular_Italic,
+  PlayfairDisplay_500Medium,
+} from '@expo-google-fonts/playfair-display';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { PreferencesProvider, usePreferences } from '@/context/PreferencesContext';
 import { PurchasesProvider } from '@/context/PurchasesContext';
@@ -32,6 +40,7 @@ function RootNavigator() {
 
   // Deep link handling when user taps a push/local notification (NOT-03)
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     const handleResponse = (response: Notifications.NotificationResponse | null) => {
       const target = extractDeepLinkFromNotification(response);
       if (target) {
@@ -76,6 +85,20 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    PlayfairDisplay_400Regular,
+    PlayfairDisplay_400Regular_Italic,
+    PlayfairDisplay_500Medium,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  });
+
+  // Keep the paper-coloured background while fonts load (avoids a flash of system fonts)
+  if (!fontsLoaded && !fontError) {
+    return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+  }
+
   return (
     <SafeAreaProvider>
       <AuthProvider>

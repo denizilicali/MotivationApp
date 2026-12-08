@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as Haptics from 'expo-haptics';
+import * as Haptics from '@/lib/haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { CapsuleSeal } from '@/components/CapsuleSeal';
@@ -380,6 +380,9 @@ const styles = StyleSheet.create({
   },
   letterCard: {
     padding: spacing.xl,
+    borderRadius: 24,
+    borderColor: colors.goldSoft,
+    backgroundColor: '#FFFDF9',
   },
   keepNote: {
     marginTop: spacing.xl,

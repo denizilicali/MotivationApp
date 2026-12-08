@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.inkMuted,
   },
   text: {
-    fontWeight: '500',
     fontSize: 12,
   },
 });

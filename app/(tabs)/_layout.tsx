@@ -2,7 +2,7 @@ import React from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { usePreferences } from '@/context/PreferencesContext';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function TabsLayout() {
   const { t } = usePreferences();
@@ -11,19 +11,25 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.inkPrimary,
+        tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.inkMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.borderSubtle,
           borderTopWidth: 1,
-          height: 82,
-          paddingTop: 8,
-          paddingBottom: 24,
+          height: 92,
+          paddingTop: 10,
+          paddingBottom: 30,
+          shadowColor: '#1C1B18',
+          shadowOffset: { width: 0, height: -6 },
+          shadowOpacity: 0.05,
+          shadowRadius: 16,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '500',
+          lineHeight: 18,
+          fontFamily: fonts.sansMedium,
+          letterSpacing: 0.2,
         },
       }}
     >

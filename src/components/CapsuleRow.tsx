@@ -4,7 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Badge } from '@/components/ui/Badge';
 import { Text } from '@/components/ui/Text';
 import { formatDisplayDate, formatDisplayDateTime } from '@/lib/validation';
-import { colors, radii, spacing } from '@/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, gradients, radii, shadows, spacing } from '@/theme';
 import { CapsuleSummary, SupportedLanguage } from '@/types/models';
 
 export interface CapsuleRowProps {
@@ -40,10 +41,10 @@ export function CapsuleRow({ capsule, language, labels, onPress }: CapsuleRowPro
 
   const iconColor =
     capsule.status === 'ready'
-      ? colors.sage
+      ? colors.inkInverse
       : capsule.status === 'opened'
       ? colors.inkMuted
-      : colors.accent;
+      : colors.gold;
 
   const dateLine =
     capsule.status === 'locked'
@@ -63,21 +64,29 @@ export function CapsuleRow({ capsule, language, labels, onPress }: CapsuleRowPro
         pressed && styles.rowPressed,
       ]}
     >
-      <View
-        style={[
-          styles.iconBox,
-          capsule.status === 'ready' && styles.iconBoxReady,
-          capsule.status === 'opened' && styles.iconBoxOpened,
-        ]}
+      <LinearGradient
+        colors={
+          capsule.status === 'ready'
+            ? gradients.sage
+            : capsule.status === 'opened'
+            ? ['#EFE8DC', '#E7DFD1']
+            : gradients.hero
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.iconBox}
       >
         <Ionicons name={iconName} size={20} color={iconColor} />
-      </View>
+      </LinearGradient>
 
       <View style={styles.body}>
         <View style={styles.topLine}>
           <Text variant="heading" numberOfLines={1} style={styles.title}>
             {capsule.title}
           </Text>
+        </View>
+
+        <View style={styles.badgeRow}>
           <Badge label={statusLabel} tone={capsule.status} />
         </View>
 
@@ -101,11 +110,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderRadius: radii.md,
+    borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     padding: spacing.md,
     marginBottom: spacing.sm,
+    ...shadows.subtle,
   },
   rowReady: {
     borderColor: '#C5D8CD',
@@ -115,19 +125,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSubtle,
   },
   iconBox: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: colors.accentSoft,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.md,
-  },
-  iconBoxReady: {
-    backgroundColor: colors.sageSoft,
-  },
-  iconBoxOpened: {
-    backgroundColor: colors.surfaceSubtle,
   },
   body: {
     flex: 1,
@@ -143,6 +146,9 @@ const styles = StyleSheet.create({
   title: {
     flex: 1,
     fontSize: 16,
+  },
+  badgeRow: {
+    marginBottom: 6,
   },
   dateText: {
     marginBottom: 2,
